@@ -1,0 +1,104 @@
+App folder is responsible for routing in your application.
+Also called app router.
+
+
+
+app/page.tsx -> localhost:3000/
+app/contact/page.tsx -> localhost:3000/contact
+app/about/page.tsx -> localhost:3000/about
+app/contact/admin/page.tsx -> localhost:3000/contact/admin
+
+
+Dynamic Routes
+All Prodcuts:       store.com/products
+Specific Prodcut:   store.com/products/[product-id]
+
+All Users:          store.com/users
+Specific User:      store.com/users/[user-id]
+
+All Posts:          store.com/posts
+Specific Post:      store.com/posts/[post-id]
+
+All Posts of Specific User:          store.com/users/[user-id]/posts
+Specific Post of Specific User:      store.com/users/[user-id]/posts/[post-id]
+
+store.com/products/keyboard-x1/reviews/31
+
+
+
+
+
+Server Components vs Client Components:
+
+Server Components:
+- Run on the server
+- Are very fast
+- Next.js defaults all components to server components
+- Can be async
+- Interactivity and usage of hooks is not possible
+
+Client Components:
+- Run on client's browser
+- Relatively slow
+- Can be enabled by using the "use client" directive
+- Can NOT be async
+- Can use hooks, and can be interactive
+
+
+
+RESTful APIs
+Representational State Transfer API
+
+revolves around the concept of resources
+
+
+
+Resource: products
+
+✅ GET /api/products: All Products
+POST /api/products + req.body (data): Create New Product
+
+✅ GET /api/products/[productId]: Get Product with matching productId
+PATCH /api/products/[productId] + req.body (data): Update Product with matching productId
+DELETE /api/products/[productId]: Delete Product with matching productId
+
+
+Resource: orders
+
+GET /api/orders: All orders
+POST /api/orders + req.body (data): Create New order
+
+GET /api/orders/[orderId]: Get order with matching orderId
+PATCH /api/orders/[orderId] + req.body (data): Update order with matching orderId
+DELETE /api/orders/[orderId]: Delete order with matching orderId
+
+
+
+
+PUT: Replaces the entire resource
+
+
+PUT /api/products/keyboard-x1
+body: 
+{
+    id: "keyboard-x1",
+    title: "Keyboard X1",
+    brand: "ABC Electronics",
+    boxContent: ["Keyboard", "Charger"],
+    price: 55,
+    image: "https://placehold.co/500/000000/FFFFFF",
+    reviews: [
+        {
+            author: "Jane Doe",
+            stars: 4,
+            comment: "Great keyboard for long sessions",
+        },
+    ],
+}
+
+PATCH: Update specific fields from a resource
+body:
+{
+    price: 80,
+    boxContent: ["Keyboard", "Stickers Pack", "Charger", "Bluetooth Connector"]
+}
