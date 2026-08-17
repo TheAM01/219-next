@@ -1,3 +1,4 @@
+import { connectDb } from "@/lib/mongodb";
 import { products } from "@/lib/products";
 import { Product } from "@/types/product";
 import { validateProductBody } from "@/utils/product-utils";
@@ -8,7 +9,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prod
     try {
         const { productId } = await params;
     
-        const product = products.find(p => p.id === productId);
+        const db = await connectDb();
+        const productsCollection = db.collection("products");
+        const product = await productsCollection.findOne({ id: productId })
     
         if (!product) {
             return NextResponse.json(
@@ -31,17 +34,17 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ p
     try {
         const { productId } = await params;
     
-        const index = products.findIndex((p) => p.id === productId);
+        const db = await connectDb();
+        const productsCollection = db.collection("products");
+        const deletedProduct = await productsCollection.deleteOne({ id: productId })
     
-        if (index === -1) {
+        if (!deletedProduct) {
             return NextResponse.json(
                 { message: "Product Not Found" },
                 { status: 404 }
             );
         }
-    
-        products.splice(index, 1);
-    
+
         return NextResponse.json(
             { message: "Product deleted!" }
         );
@@ -54,21 +57,12 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ p
 
 }
 
-export async function PUT(req: NextRequest, { params }: { params: Promise<{ productId: string; }> }) {
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ productId: string; }> }) {
     try {
 
         const { productId } = await params;
     
-        const index = products.findIndex((p) => p.id === productId);
-    
-        if (index === -1) {
-            return NextResponse.json(
-                { message: "Product Not Found" },
-                { status: 404 }
-            );
-        }
-    
-        const body: Product | null = validateProductBody(await req.json());
+        const body: Partial<Product> | null = await req.json();
         
         if (!body) {
             return NextResponse.json(
@@ -77,10 +71,22 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ prod
             );
         }
 
-        products[index] = body;
+        const db = await connectDb();
+        const productsCollection = db.collection("products");
+        const updatedProduct = await productsCollection.updateOne(
+            { id: productId },
+            { $set: body }
+        );
+
+        if (!updatedProduct) {
+            return NextResponse.json(
+                { message: "Product Not Found" },
+                { status: 404 }
+            );
+        }
     
         return NextResponse.json(
-            { updatedProduct: body }
+            { updatedProduct }
         );
     } catch {
         return NextResponse.json(

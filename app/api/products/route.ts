@@ -1,11 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { products } from "@/lib/products";
+// import { products } from "@/lib/products";
 import { Product } from "@/types/product";
 import { validateProductBody } from "@/utils/product-utils";
+import { connectDb } from "@/lib/mongodb";
 
 
 export async function GET() {
-    return NextResponse.json(products);
+    try {
+        const db = await connectDb();
+        const productsCollection = db.collection("products");
+        const allProducts = await productsCollection.find({}).toArray();
+        return NextResponse.json(allProducts);
+    } catch(err) {
+        console.error(err);
+        return NextResponse.json(
+            { message: "We ran into an internal error" },
+            { status: 500 }
+        );
+    }
 }
 
 export async function POST(req: NextRequest) {
@@ -18,11 +30,13 @@ export async function POST(req: NextRequest) {
                 { status: 400 }
             );
         }
+        const db = await connectDb();
+        const productsCollection = db.collection("products");
 
-        products.push(body);
+        const createdProduct = await productsCollection.insertOne(body);
 
         return NextResponse.json(
-            { created: body },
+            { created: createdProduct },
             { status: 201 }
         );
     } catch {
